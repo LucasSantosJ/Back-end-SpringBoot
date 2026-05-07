@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: anime-service
+  threads:
+    virtual:
+      enabled: true
+
+logging:
+  level:
+    academy.devdojo: debug
+server:
+  servlet:
+    port: 8080
+    context-path: /
+
+  error:
+    include-stacktrace: on_param
+  tomcat:
+    threads:
+      max: 20
+
+database:
+  url: ${DB_URL:localhost}:${DB_PORT:3306}
+  username: ${LOCAL_USERNAME:lucas}
+  password: ${LOCAL_PASSWORD:14031998}
