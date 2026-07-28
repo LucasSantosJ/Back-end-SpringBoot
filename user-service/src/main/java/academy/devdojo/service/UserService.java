@@ -18,10 +18,10 @@ public class UserService {
     }
 
     public User findByIdOrThrowNotFound(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new NotFoundException("User not Found"));
+        return repository.findById(id).orElseThrow(() -> new NotFoundException("User not Found"));
     }
 
+    //    @Transactional(rollbackFor = Exception.class)
     public User save(User user) {
         assertEmailDoesNotExist(user.getEmail());
         return repository.save(user);

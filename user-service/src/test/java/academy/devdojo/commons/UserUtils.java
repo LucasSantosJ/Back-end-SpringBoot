@@ -16,8 +16,15 @@ public class UserUtils {
 
         return new ArrayList<>(List.of(toyohisa, ichigo, ash));
     }
-
     public User newUserToSave() {
+        return User.builder()
+                .firstName("Yusuke")
+                .lastName("Urameshi")
+                .email("yusuke@yuyuhakusho.com")
+                .build();
+    }
+
+    public User newUserSaved() {
         return User.builder()
                 .id(99L)
                 .firstName("Yusuke")

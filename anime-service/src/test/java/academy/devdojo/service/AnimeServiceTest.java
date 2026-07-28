@@ -1,8 +1,9 @@
 package academy.devdojo.service;
 
+import academy.devdojo.anime.AnimeService;
 import academy.devdojo.commons.AnimeUtils;
 import academy.devdojo.domain.Anime;
-import academy.devdojo.repository.AnimeHardCodedRepository;
+import academy.devdojo.anime.AnimeRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,6 +12,9 @@ import org.mockito.BDDMockito;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -25,11 +29,10 @@ class AnimeServiceTest {
     @InjectMocks
     private AnimeService service;
     @Mock
-    private AnimeHardCodedRepository repository;
+    private AnimeRepository repository;
     private List<Anime> animesList;
     @InjectMocks
     private AnimeUtils animeUtils;
-
     @BeforeEach
     void init() {
         animesList = animeUtils.newAnimeList();
@@ -44,6 +47,18 @@ class AnimeServiceTest {
         var animes = service.findAll(null);
         Assertions.assertThat(animes).isNotNull().hasSameElementsAs(animesList);
     }
+    @Test
+    @DisplayName("findAllPaginated returns a paginated list of animes")
+    @Order(1)
+    void findAllPaginated_ReturnsPaginatedAnime_WhenSuccessful() {
+        var pageRequest = PageRequest.of(0, animesList.size());
+        var pageAnime = new PageImpl<Anime>(animesList, pageRequest, 1);
+
+        BDDMockito.when(repository.findAll(BDDMockito.any(Pageable.class))).thenReturn(pageAnime);
+
+        var animesFound = service.findAllPaginated(pageRequest);
+        Assertions.assertThat(animesFound).isNotNull().hasSameElementsAs(animesList);
+    }
 
     @Test
     @DisplayName("findAll returns list with found object when name exists")
@@ -52,7 +67,7 @@ class AnimeServiceTest {
         var anime = animesList.getFirst();
         var expectedAnimesFound = singletonList(anime);
 
-        BDDMockito.when(repository.findByName(anime.getName())).thenReturn(expectedAnimesFound);
+        BDDMockito.when(repository.findByNameIgnoreCase(anime.getName())).thenReturn(expectedAnimesFound);
 
         var animesFound = service.findAll(anime.getName());
         Assertions.assertThat(animesFound).containsAll(expectedAnimesFound);
@@ -63,7 +78,7 @@ class AnimeServiceTest {
     @Order(3)
     void findByName_ReturnsEmptyList_WhenNameIsNotFound() {
         var name = "not-found";
-        BDDMockito.when(repository.findByName(name)).thenReturn(emptyList());
+        BDDMockito.when(repository.findByNameIgnoreCase(name)).thenReturn(emptyList());
 
         var animes = service.findAll(name);
         Assertions.assertThat(animes).isNotNull().isEmpty();
@@ -133,11 +148,10 @@ class AnimeServiceTest {
     @DisplayName("update updates an anime")
     @Order(9)
     void update_UpdatesAnime_WhenSuccessful() {
-        var animeToUpdate = animesList.getFirst();
-        animeToUpdate.setName("Grand Blue");
+        var animeToUpdate = animesList.getFirst().withName("jose");
 
         BDDMockito.when(repository.findById(animeToUpdate.getId())).thenReturn(Optional.of(animeToUpdate));
-        BDDMockito.doNothing().when(repository).update(animeToUpdate);
+        BDDMockito.when(repository.save(animeToUpdate)).thenReturn(animeToUpdate);
 
         Assertions.assertThatNoException().isThrownBy(() -> service.update(animeToUpdate));
     }

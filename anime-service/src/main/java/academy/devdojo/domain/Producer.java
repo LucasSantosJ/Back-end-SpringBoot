@@ -1,22 +1,31 @@
 package academy.devdojo.domain;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.SourceType;
 
 import java.time.LocalDateTime;
 
+@With
 @Getter
 @Setter
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@ToString
+@Entity
+@NoArgsConstructor
+@AllArgsConstructor
 public class Producer {
+    @Id
     @EqualsAndHashCode.Include
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @JsonProperty("name")
+
+    @Column(nullable = false)
     private String name;
+
+    @Column(nullable = false, insertable = false, updatable = false)//com essas funcoes, ninguem irá conseguir atualizar nem criar a data
+    @CreationTimestamp(source = SourceType.DB)//para o JPa
     private LocalDateTime createdAt;
 
 }

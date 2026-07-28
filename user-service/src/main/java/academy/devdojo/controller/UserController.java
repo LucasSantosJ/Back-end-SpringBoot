@@ -48,7 +48,6 @@ public class UserController {
     @PostMapping
     public ResponseEntity<UserPostResponse> save(@RequestBody @Valid UserPostRequest request) {
         log.debug("Request to save user : {}", request);
-
         var user = mapper.toUser(request);
 
         var userSaved = service.save(user);

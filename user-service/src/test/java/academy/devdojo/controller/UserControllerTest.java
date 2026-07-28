@@ -3,6 +3,8 @@ package academy.devdojo.controller;
 import academy.devdojo.commons.FileUtils;
 import academy.devdojo.commons.UserUtils;
 import academy.devdojo.domain.User;
+import academy.devdojo.respository.ProfileRepository;
+import academy.devdojo.respository.UserProfileRepository;
 import academy.devdojo.respository.UserRepository;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.*;
@@ -35,6 +37,10 @@ class UserControllerTest {
     private MockMvc mockMvc;
     @MockBean
     private UserRepository repository;
+    @MockBean
+    private ProfileRepository profileRepository;
+    @MockBean
+    private UserProfileRepository userprofileRepository;
     private List<User> userList;
     @Autowired
     private FileUtils fileUtils;
@@ -124,9 +130,9 @@ class UserControllerTest {
     void save_CreatesUser_WhenSuccessful() throws Exception {
         var request = fileUtils.readResourceFile("user/post-request-user-200.json");
         var response = fileUtils.readResourceFile("user/post-response-user-201.json");
-        var userToSave = userUtils.newUserToSave();
+        var userSaved = userUtils.newUserSaved();
 
-        BDDMockito.when(repository.save(ArgumentMatchers.any())).thenReturn(userToSave);
+        BDDMockito.when(repository.save(ArgumentMatchers.any())).thenReturn(userSaved);
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post(URL)
