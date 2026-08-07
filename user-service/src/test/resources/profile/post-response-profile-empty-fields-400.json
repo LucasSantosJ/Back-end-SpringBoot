@@ -1,0 +1,6 @@
+{
+  "error": "Bad Request",
+  "path": "/v1/profiles",
+  "status": 400,
+  "timestamp": "2026-07-30T12:56:49.576+00:00"
+}
